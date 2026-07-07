@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mes Courses" />
+  <title>Mes Courses</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --surface2: #f0ede8;
+      --text: #1a1a1a;
+      --text2: #6b6b6b;
+      --text3: #ababab;
+      --border: #e4e0d8;
+      --accent: #2d6a4f;
+      --accent-light: #e8f5ef;
+      --accent-text: #1b4332;
+      --danger: #c0392b;
+      --danger-light: #fdecea;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 56px;
+    }
+    .topbar-logo {
+      font-size: 22px;
+    }
+    .topbar-title {
+      flex: 1;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text2);
+      transition: background 0.15s;
+    }
+    .icon-btn:hover, .icon-btn:active { background: var(--surface2); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* PROGRESS */
+    .progress-section {
+      padding: 14px 16px 0;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .progress-text {
+      font-size: 13px;
+      color: var(--text2);
+    }
+    .progress-pct {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ADD BAR */
+    .add-section {
+      padding: 12px 16px;
+    }
+    .add-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .add-input {
+      flex: 1;
+      height: 44px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 14px;
+      font-size: 15px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .add-input:focus { border-color: var(--accent); }
+    .add-input::placeholder { color: var(--text3); }
+    .cat-pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 4px;
+      scrollbar-width: none;
+    }
+    .cat-pill-row::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .add-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .add-btn:active { opacity: 0.8; }
+
+    /* LIST */
+    .list-section {
+      padding: 0 16px 120px;
+    }
+    .cat-group { margin-bottom: 20px; }
+    .cat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text3);
+      padding: 4px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cat-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    .item-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 6px;
+      transition: opacity 0.2s;
+    }
+    .item-card.done { opacity: 0.4; }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      background: transparent;
+    }
+    .check-box.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .check-box svg { display: none; }
+    .check-box.checked svg { display: block; }
+
+    .item-name {
+      flex: 1;
+      font-size: 15px;
+      color: var(--text);
+    }
+    .item-card.done .item-name { text-decoration: line-through; color: var(--text3); }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text2);
+      line-height: 1;
+    }
+    .qty-btn:active { opacity: 0.6; }
+    .qty-num { font-size: 14px; font-weight: 500; min-width: 18px; text-align: center; color: var(--text2); }
+
+    .del-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .del-btn:hover, .del-btn:active { color: var(--danger); background: var(--danger-light); }
+    .del-btn svg { width: 17px; height: 17px; }
+
+    /* EMPTY */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text3);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty p { font-size: 15px; }
+
+    /* BOTTOM CLEAR BTN */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+    }
+    .clear-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .clear-btn:active { background: var(--surface2); }
+    .clear-btn:disabled { opacity: 0.35; cursor: default; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: flex-end;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+      width: 100%;
+    }
+    .modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 16px; }
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .modal-close {
+      width: 100%;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">🛒</span>
+  <span class="topbar-title">Mes Courses</span>
+  <button class="icon-btn" onclick="openStats()" aria-label="Statistiques">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+      <line x1="6" y1="20" x2="6" y2="14"/>
+    </svg>
+  </button>
+</div>
+
+<div class="progress-section">
+  <div class="progress-header">
+    <span class="progress-text" id="prog-text">0 article</span>
+    <span class="progress-pct" id="prog-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="add-section">
+  <div class="add-row">
+    <input class="add-input" id="item-input" type="text" placeholder="Ajouter un article…" autocomplete="off" />
+    <button class="add-btn" onclick="addItem()" aria-label="Ajouter">+</button>
+  </div>
+  <div class="cat-pill-row" id="cat-pills"></div>
+</div>
+
+<div class="list-section" id="list"></div>
+
+<div class="bottom-bar">
+  <button class="clear-btn" id="clear-btn" onclick="clearDone()" disabled>
+    Effacer les articles cochés
+  </button>
+</div>
+
+<!-- Stats Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeStats()">
+  <div class="modal">
+    <h3>Résumé des courses</h3>
+    <div class="modal-stats" id="modal-stats"></div>
+    <button class="modal-close" onclick="closeStats()">Fermer</button>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { name: 'Fruits & Légumes', emoji: '🥦', color: '#2d6a4f' },
+  { name: 'Viandes & Poissons', emoji: '🥩', color: '#c0392b' },
+  { name: 'Produits laitiers', emoji: '🧀', color: '#2980b9' },
+  { name: 'Épicerie', emoji: '🥫', color: '#d35400' },
+  { name: 'Boissons', emoji: '🧃', color: '#16a085' },
+  { name: 'Hygiène', emoji: '🧴', color: '#8e44ad' },
+  { name: 'Autre', emoji: '📦', color: '#7f8c8d' },
+];
+
+let selectedCat = CATEGORIES[0].name;
+let nextId = 1;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem('courses_items') || '[]'); }
+  catch { return []; }
+}
+function save(items) { localStorage.setItem('courses_items', JSON.stringify(items)); }
+
+function getItems() { return load(); }
+
+function addItem() {
+  const input = document.getElementById('item-input');
+  const name = input.value.trim();
+  if (!name) return;
+  const items = getItems();
+  items.push({ id: Date.now(), name, cat: selectedCat, qty: 1, done: false });
+  save(items);
+  input.value = '';
+  input.focus();
+  render();
+}
+
+function toggle(id) {
+  const items = getItems();
+  const item = items.find(i => i.id === id);
+  if (item) item.done = !item.done;
+  save(items);
+  render();
+}
+
+function changeQty(id, delta) {
+  const items = getItems();
+  const item = items.find(i => i.id === id);
+  if (item) item.qty = Math.max(1, (item.qty || 1) + delta);
+  save(items);
+  render();
+}
+
+function del(id) {
+  save(getItems().filter(i => i.id !== id));
+  render();
+}
+
+function clearDone() {
+  save(getItems().filter(i => !i.done));
+  render();
+}
+
+function openStats() {
+  const items = getItems();
+  const total = items.length;
+  const done = items.filter(i => i.done).length;
+  const byCat = {};
+  CATEGORIES.forEach(c => { byCat[c.name] = items.filter(i => i.cat === c.name).length; });
+  const topCat = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).filter(([,v])=>v>0);
+
+  document.getElementById('modal-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">articles au total</div></div>
+    <div class="stat-card"><div class="stat-num">${done}</div><div class="stat-label">déjà cochés</div></div>
+    ${topCat.slice(0,2).map(([cat, count]) => {
+      const c = CATEGORIES.find(x=>x.name===cat);
+      return `<div class="stat-card"><div class="stat-num">${c?.emoji||''} ${count}</div><div class="stat-label">${cat}</div></div>`;
+    }).join('')}
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+function closeStats() { document.getElementById('modal').classList.remove('open'); }
+
+function render() {
+  const items = getItems();
+  const total = items.length;
+  const done = items.filter(i => i.done).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-text').textContent =
+    total === 0 ? 'Liste vide' :
+    done === total ? '✓ Tout est fait !' :
+    `${done} / ${total} coché${done > 1 ? 's' : ''}`;
+
+  document.getElementById('clear-btn').disabled = done === 0;
+
+  const list = document.getElementById('list');
+
+  if (total === 0) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">🛒</div><p>Ajoute ton premier article !</p></div>`;
+    return;
+  }
+
+  const undone = items.filter(i => !i.done);
+  const doneItems = items.filter(i => i.done);
+  const ordered = [...undone, ...doneItems];
+
+  const bycat = {};
+  CATEGORIES.forEach(c => { bycat[c.name] = []; });
+  ordered.forEach(item => {
+    if (!bycat[item.cat]) bycat[item.cat] = [];
+    bycat[item.cat].push(item);
+  });
+
+  list.innerHTML = CATEGORIES
+    .filter(c => bycat[c.name].length > 0)
+    .map(c => `
+      <div class="cat-group">
+        <div class="cat-label">
+          <span class="cat-dot" style="background:${c.color}"></span>
+          ${c.emoji} ${c.name}
+        </div>
+        ${bycat[c.name].map(item => `
+          <div class="item-card ${item.done ? 'done' : ''}">
+            <div class="check-box ${item.done ? 'checked' : ''}" onclick="toggle(${item.id})" role="checkbox" aria-checked="${item.done}" aria-label="${item.name}">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="item-name">${item.name}</span>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty(${item.id},-1)" aria-label="Moins">−</button>
+              <span class="qty-num">${item.qty || 1}</span>
+              <button class="qty-btn" onclick="changeQty(${item.id},+1)" aria-label="Plus">+</button>
+            </div>
+            <button class="del-btn" onclick="del(${item.id})" aria-label="Supprimer ${item.name}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+              </svg>
+            </button>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+}
+
+function renderPills() {
+  const container = document.getElementById('cat-pills');
+  container.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-pill ${c.name === selectedCat ? 'active' : ''}"
+      onclick="selectCat('${c.name}')">${c.emoji} ${c.name}</button>
+  `).join('');
+}
+
+function selectCat(name) {
+  selectedCat = name;
+  renderPills();
+}
+
+document.getElementById('item-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addItem();
+});
+
+renderPills();
+render();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
